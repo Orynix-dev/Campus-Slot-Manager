@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Slot Manager | Sridhar C</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-top" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-bottom" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2.5"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 18v3"></path>
+            <path d="M8.5 11.5l2.2 2.2 4.8-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Campus Slot Manager</h1>
+          <p class="subtitle">Smart Academic Booking &amp; Automation Platform</p>
+        </div>
+      </div>
+
+      <div class="topbar-badges">
+        <div class="connection-pill" id="connectionPill" title="Live Server-Sent Events status">
+          <span class="conn-dot"></span>
+          <span id="connectionText">Connecting...</span>
+        </div>
+        <div class="status-pill status-stopped" id="topStatusPill">
+          <span class="pulse-dot"></span>
+          <span id="topStatusText">Stopped</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="module-nav" aria-label="Academic booking modules">
+      <div class="module-nav-label">Modules</div>
+      <div class="module-pills">
+        <button type="button" class="module-pill active" aria-current="page">
+          <span class="module-dot" aria-hidden="true"></span>
+          <span>CIA Exam Booking</span>
+          <span class="module-tag">Active</span>
+        </button>
+        <span class="module-pill upcoming" title="Planned academic booking module">
+          <span>Module Viva Booking</span>
+          <span class="module-tag muted">Planned</span>
+        </span>
+        <span class="module-pill upcoming" title="Planned academic booking module">
+          <span>Practical Exam Booking</span>
+          <span class="module-tag muted">Planned</span>
+        </span>
+        <span class="module-pill upcoming" title="Extensible academic slot-booking architecture">
+          <span>More Academic Modules</span>
+          <span class="module-tag muted">Extensible</span>
+        </span>
+      </div>
+    </nav>
+
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <div class="alert-content">
+        <span class="alert-icon" id="alertIcon" aria-hidden="true"></span>
+        <span id="alertMessage"></span>
+      </div>
+      <button type="button" class="alert-close" id="alertCloseBtn" aria-label="Dismiss notification">&times;</button>
+    </div>
+
+    <main class="dashboard-grid">
+      <!-- Left Column: Configuration & Controls -->
+      <div class="panel-column">
+        <section class="card config-card">
+          <div class="card-header">
+            <div>
+              <h2>Slot Booking Configuration</h2>
+              <p class="card-subtitle">Configure target academic session slot and monitoring interval</p>
+            </div>
+            <span class="badge-chip">CIA Exam Module</span>
+          </div>
+
+          <form id="configForm" novalidate>
+            <div class="form-group">
+              <label for="examName">Exam Name</label>
+              <select id="examName" name="exam_name" required>
+                <option value="CIA-I EXAM" selected>CIA-I EXAM</option>
+                <option value="CIA-II EXAM">CIA-II EXAM</option>
+                <option value="VIVA">VIVA</option>
+                <option value="Module Assessment">Module Assessment</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="roomNumber">Select Room Number</label>
+              <select id="roomNumber" name="room_number" required>
+                <option value="Any Room" selected>Any Room</option>
+                <option value="1851">1851</option>
+                <option value="1852">1852</option>
+                <option value="4851">4851</option>
+                <option value="4731">4731</option>
+                <option value="4852">4852</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="examDate">Exam Date</label>
+                <span class="format-tag" id="datePreviewTag">Portal: Nov 16, 2026</span>
+              </div>
+              <div class="input-with-picker">
+                <input
+                  type="text"
+                  id="examDate"
+                  name="exam_date"
+                  value="November 16, 2026"
+                  placeholder="e.g. November 16, 2026"
+                  autocomplete="off"
+                  required
+                />
+                <button
+                  type="button"
+                  class="picker-btn"
+                  id="datePickerBtn"
+                  title="Choose date from calendar"
+                  aria-label="Choose date from calendar"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </button>
+                <input type="date" id="nativeDatePicker" class="sr-picker" tabindex="-1" aria-hidden="true" />
+              </div>
+            </div>
+
+            <div class="session-time-box">
+              <div class="session-time-header">
+                <span class="session-time-title">Select Session Time</span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="startTime">Start Time</label>
+                  <input
+                    type="time"
+                    id="startTime"
+                    name="start_time"
+                    value="08:00"
+                    step="60"
+                    lang="en-US"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="endTime">End Time</label>
+                  <input
+                    type="time"
+                    id="endTime"
+                    name="end_time"
+                    value="09:00"
+                    step="60"
+                    lang="en-US"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="slot-preview-box" id="slotPreviewBox">
+                <span class="preview-label">Website Time Match:</span>
+                <code id="timePreviewValue">8 a.m. - 9 a.m. / 8:00 a.m. - 9:00 a.m.</code>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="purpose">Purpose</label>
+                <input
+                  type="text"
+                  id="purpose"
+                  name="purpose"
+                  value="Academic"
+                  placeholder="e.g. Academic"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="checkInterval">Checking Interval (seconds)</label>
+                <div class="interval-wrapper">
+                  <input
+                    type="number"
+                    id="checkInterval"
+                    name="check_interval"
+                    value="1"
+                    min="0.1"
+                    max="3600"
+                    step="0.1"
+                    required
+                  />
+                  <div class="preset-chips" aria-label="Quick interval presets">
+                    <button type="button" class="chip-btn" data-interval="0.5">0.5s</button>
+                    <button type="button" class="chip-btn active" data-interval="1">1s</button>
+                    <button type="button" class="chip-btn" data-interval="2">2s</button>
+                    <button type="button" class="chip-btn" data-interval="5">5s</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="security-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Chrome opens for manual college login. Passwords, OTPs, and CAPTCHAs are never stored or bypassed.</span>
+            </div>
+
+            <div class="controls-bar">
+              <button type="submit" id="startBtn" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Start Bot</span>
+              </button>
+
+              <button type="button" id="stopBtn" class="btn btn-danger" disabled>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="6" width="12" height="12" rx="1.5"></rect>
+                </svg>
+                <span>Stop Bot</span>
+              </button>
+
+              <button type="button" id="resetBtn" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Reset Configuration</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Contextual Manual Login Assistance Card -->
+        <section class="card action-spotlight hidden" id="loginPromptCard">
+          <div class="spotlight-header">
+            <span class="spotlight-dot"></span>
+            <h3>Waiting for manual login</h3>
+          </div>
+          <p>
+            Chrome has opened the college booking portal. Log in manually using your college
+            credentials inside Chrome, then click below once login is complete to start monitoring.
+          </p>
+          <button type="button" id="confirmLoginBtn" class="btn btn-accent">
+            Login Completed – Start Monitoring
+          </button>
+        </section>
+
+        <!-- Contextual Open Browser Card After Confirmation -->
+        <section class="card browser-open-card hidden" id="browserOpenCard">
+          <div class="browser-open-text">
+            <strong>Chrome Session Open</strong>
+            <span>Chrome remains open so you can inspect your confirmed slot on the portal.</span>
+          </div>
+          <button type="button" id="closeBrowserBtn" class="btn btn-secondary btn-sm">
+            Close Browser
+          </button>
+        </section>
+      </div>
+
+      <!-- Right Column: Status Dashboard & Live Logs -->
+      <div class="panel-column">
+        <section class="card status-card">
+          <div class="card-header">
+            <div>
+              <h2>Status Dashboard</h2>
+              <p class="card-subtitle">Real-time execution telemetry and booking outcome</p>
+            </div>
+            <span class="phase-pill" id="phaseBadge">Idle</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">Bot Status</span>
+              <div class="stat-value status-value" id="statusBotState">
+                <span class="dot-indicator stopped" id="statusDot"></span>
+                <span id="statusBotText">Stopped</span>
+              </div>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Number of Checks</span>
+              <div class="stat-value mono-num" id="statusChecks">0</div>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Selected Exam</span>
+              <div class="stat-value" id="statusExam">CIA-I EXAM</div>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Selected Date</span>
+              <div class="stat-value" id="statusDate">Nov 16, 2026</div>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Selected Time</span>
+              <div class="stat-value mono-text" id="statusTime">8:00 a.m. - 9:00 a.m.</div>
+            </div>
+
+            <div class="stat-tile">
+              <span class="stat-label">Selected Room</span>
+              <div class="stat-value" id="statusRoom">Any Room</div>
+            </div>
+
+            <div class="stat-tile stat-tile-wide">
+              <span class="stat-label">Booking Result</span>
+              <div class="stat-value">
+                <span class="result-badge result-neutral" id="statusResult">Not Started</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity-bar">
+            <span class="activity-label">Current Activity</span>
+            <span class="activity-text" id="statusActivity">Idle</span>
+          </div>
+        </section>
+
+        <section class="card logs-card">
+          <div class="card-header">
+            <div>
+              <h2>Live Activity Logs</h2>
+              <p class="card-subtitle">Real-time events streamed from Python Playwright</p>
+            </div>
+            <div class="log-tools">
+              <label class="autoscroll-toggle">
+                <input type="checkbox" id="autoScrollToggle" checked />
+                <span>Auto-scroll</span>
+              </label>
+              <button type="button" id="clearLogsBtn" class="btn btn-ghost btn-sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="log-viewport" id="logContainer" aria-live="polite">
+            <div class="log-empty" id="logEmptyState">
+              No activity yet. Configure target slot details and click <strong>Start Bot</strong>.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p class="footer-credit">
+        Developed with <span class="footer-heart" aria-label="love">❤️</span> by <strong>Sridhar C</strong>
+      </p>
+      <a
+        class="footer-linkedin"
+        href="https://www.linkedin.com/in/sridhar-c-49a15837a"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
+        </svg>
+        <span>LinkedIn Profile</span>
+      </a>
+    </footer>
+  </div>
+
+  <script src="/js/script.js"></script>
+</body>
+</html>
